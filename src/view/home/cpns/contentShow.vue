@@ -3,6 +3,7 @@
     <div class="latestArea">
       <Latest partition="Yule插画" />
       <Latest v-if="showPica" partition="Yule漫画" />
+      <Latest v-if="show3D" partition="Yule3D" />
       <latest partition="Yule动漫" />
       <Latest partition="Yule小说" />
     </div>
@@ -19,6 +20,7 @@ import usePica from '@/sotre/module/pica'
 import Latest from './latest.vue'
 import useNovel from '@/sotre/module/novel'
 import useVideo from '@/sotre/module/video'
+import useYule3d from '@/sotre/module/yule3d'
 import Recommend from './recommend.vue'
 import { ref } from 'vue'
 import { getPixivRankList } from '@/service/module/vip'
@@ -28,6 +30,7 @@ const vipStore = useVip()
 const picaStore = usePica()
 const novelStore = useNovel()
 const videoStore = useVideo()
+const yule3dStore = useYule3d()
 const { filteredNavList } = useNavClick()
 // 获取每日插画数据
 const getComics = async () => {
@@ -40,6 +43,16 @@ if (showPica) {
     await picaStore.fetchCategoryDetail({ isRefresh: true })
   }
   getPica()
+}
+const show3D = filteredNavList.value.find((item) => item.text === '3D')
+if (show3D) {
+  const get3D = async () => {
+    try {
+      await yule3dStore.fetchFeed({ isRefresh: true })
+    } catch {
+    }
+  }
+  get3D()
 }
 // 获取每日小说数据
 const getNovel = async () => {

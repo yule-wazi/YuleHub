@@ -1,5 +1,5 @@
 <template>
-  <div class="latest">
+  <div class="latest" :class="{ 'latest-3d': partition === 'Yule3D' }">
     <div class="latestHeader">
       <div class="title">{{ partition }}</div>
       <div class="more">
@@ -47,6 +47,23 @@
           </div>
         </template>
       </template>
+      <template v-else-if="partition === 'Yule3D'">
+        <template v-for="(item, index) in latest3d">
+          <div
+            class="latestItem latestItem-video latestItem-3d"
+            v-if="item"
+            @click="go3dDetail(item, index)"
+          >
+            <div class="video-cover">
+              <img v-if="item.p" :src="threeDCover(item.p)" :alt="item.t" @error="hide3dImg" />
+            </div>
+            <div class="video-info">
+              <div class="video-title">{{ item.t }}</div>
+              <div class="d3-author" v-if="parsedAuthor(item.m)">{{ parsedAuthor(item.m) }}</div>
+            </div>
+          </div>
+        </template>
+      </template>
     </div>
   </div>
 </template>
@@ -63,6 +80,7 @@ import usePica from '@/sotre/module/pica'
 import useNovel from '@/sotre/module/novel'
 import useVip from '@/sotre/module/vip'
 import useVideo from '@/sotre/module/video'
+import useYule3d from '@/sotre/module/yule3d'
 
 const props = defineProps({
   partition: {
@@ -75,6 +93,7 @@ const vipStore = useVip()
 const picaStore = usePica()
 const novelStore = useNovel()
 const videoStore = useVideo()
+const yule3dStore = useYule3d()
 const { handleNavClick } = useNavClick()
 
 // 动漫详情跳转
@@ -95,11 +114,45 @@ const latestNovel = computed(() => {
 const latestVideo = computed(() => {
   return videoStore.animeList.length ? videoStore.animeList.slice(0, 10) : new Array(10)
 })
+const latest3d = computed(() => {
+  return yule3dStore.feedList.length ? yule3dStore.feedList.slice(0, 8) : new Array(8)
+})
+
+// 3D 缩略图：相对路径拼 hentaidb 域名
+const threeDCover = (p) => (p ? `https://hentaidb.xyz${p}` : '')
+// 封面加载失败则隐藏，露出底色
+const hide3dImg = (e) => {
+  e.target.style.display = 'none'
+}
+// m 形如 "作者 · 角色"，"Others" 表示杂项；只取作者
+const parsedAuthor = (m) => {
+  if (!m || m === 'Others') return ''
+  return String(m).split('·')[0].trim()
+}
+// 3D 详情跳转：带上播放上下文（当前首页列表），详情页「下一个视频」才能接着播
+const go3dDetail = (item, index) => {
+  yule3dStore.setPlayContext({ list: yule3dStore.feedList, index })
+  router.push({
+    path: '/3d/detail',
+    query: { id: item.id, s: item.s, t: item.t, p: item.p, d: item.d, m: item.m },
+  })
+}
 </script>
 
 <style lang="less" scoped>
 .latest {
   margin-bottom: 20px;
+
+  // 3D 分区：一行 4 个，共 8 个（桌面 2 行×4，移动端 2 列×4 行）
+  &.latest-3d .latestList {
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    @media (max-width: 1000px) {
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+    }
+  }
+
   .latestHeader {
     display: flex;
     justify-content: space-between;
@@ -208,6 +261,11 @@ const latestVideo = computed(() => {
       overflow: visible !important;
       cursor: pointer;
 
+      // 3D 卡片：缩略图为 16:9 横版，封面改用 16:9（动漫仍保持 3/4）
+      &.latestItem-3d .video-cover {
+        aspect-ratio: 16 / 9;
+      }
+
       .video-cover {
         position: relative;
         width: 100%;
@@ -222,9 +280,9 @@ const latestVideo = computed(() => {
           object-fit: cover;
           transition: transform 0.3s;
         }
-        &:hover img {
-          transform: scale(1.05);
-        }
+        // &:hover img {
+        //   transform: scale(1.05);
+        // }
 
         .video-score {
           position: absolute;
@@ -255,6 +313,15 @@ const latestVideo = computed(() => {
           font-size: 12px;
           color: var(--comics-cardSubTitle-color);
           margin-top: 4px;
+        }
+
+        .d3-author {
+          font-size: 12px;
+          color: var(--comics-cardSubTitle-color);
+          margin-top: 4px;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
         }
       }
     }

@@ -95,7 +95,7 @@ export function useNavClick(drawer = null, iconAction = null) {
       text: '3D',
       fullName: 'Yule3D',
       icon: VideoPlay,
-      img: 'https://hentaidb.xyz/3d/p/378141.webp?v=1796621842',
+      img: 'https://hentaidb.xyz/3d/p/329435.webp?v=1790983883',
       action: 'go3D',
       role: 999,
     },
