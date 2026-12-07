@@ -2,6 +2,7 @@ import express from 'express'
 import cors from 'cors'
 import videoRouter from './router/video.router.js'
 import proxyRouter from './router/proxy.router.js'
+import hentaiRouter from './router/hentai.router.js'
 import handleError from './utils/handleError.js'
 import { PORT } from './config/globalVar.js'
 import changeLocaltionIPAdress from './utils/changeLocationIPAdress.js'
@@ -12,6 +13,7 @@ const app = express()
 app.use(cors())
 app.use('/video', videoRouter)
 app.use('/proxy', proxyRouter)
+app.use('/hentai', hentaiRouter)
 app.use(handleError)
 
 // 启动服务器

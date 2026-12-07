@@ -134,6 +134,32 @@ const router = createRouter({
       ],
       meta: { keepAlive: false },
     },
+    {
+      path: '/3d',
+      name: 'yule3d',
+      component: () => import('@/view/yule3d/yule3d.vue'),
+      children: [
+        {
+          path: '/3d',
+          redirect: '/3d/home',
+        },
+        {
+          path: 'home',
+          component: () => import('@/view/yule3d/view/home/home.vue'),
+          meta: { keepAlive: true },
+        },
+        {
+          path: 'category',
+          component: () => import('@/view/yule3d/view/category/category.vue'),
+          meta: { keepAlive: true },
+        },
+        {
+          path: 'detail',
+          component: () => import('@/view/yule3d/view/detail/detail.vue'),
+        },
+      ],
+      meta: { keepAlive: false },
+    },
   ],
 })
 router.beforeEach((to) => {

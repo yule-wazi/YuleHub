@@ -2,8 +2,8 @@
   <div class="contentShow">
     <div class="latestArea">
       <Latest partition="Yule插画" />
-      <latest partition="Yule动漫" />
       <Latest v-if="showPica" partition="Yule漫画" />
+      <latest partition="Yule动漫" />
       <Latest partition="Yule小说" />
     </div>
     <div class="recommendArea">

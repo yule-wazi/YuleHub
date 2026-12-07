@@ -9,8 +9,8 @@ import { defineStore } from 'pinia'
 import myCache from '@/utils/cacheStorage'
 
 export const tagList = [
-  'Cosplay',
   '大家都在看',
+  'Cosplay',
   '大濕推薦',
   '官方都在看',
   'CG雜圖',

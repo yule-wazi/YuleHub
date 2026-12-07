@@ -8,6 +8,8 @@ import {
   VideoCameraFilled,
   ChatDotRound,
   ChatDotSquare,
+  Box,
+  VideoPlay,
 } from '@element-plus/icons-vue'
 import myLocalCache, { sessionCache } from './cacheStorage'
 
@@ -52,6 +54,13 @@ export function useNavClick(drawer = null, iconAction = null) {
     }
     router.push('/video')
   }
+  // 转到 3D
+  const go3D = () => {
+    if (drawer) {
+      drawer.value = false
+    }
+    router.push('/3d')
+  }
 
   // 封装导航栏循环
   const navList = [
@@ -66,7 +75,7 @@ export function useNavClick(drawer = null, iconAction = null) {
       fullName: 'YuleChat',
       icon: ChatDotSquare,
       img: 'https://i.pixiv.re/img-original/img/2022/11/20/11/59/06/102944326_p0.jpg',
-      action: 'goChat'
+      action: 'goChat',
     },
     {
       text: '插画',
@@ -75,12 +84,20 @@ export function useNavClick(drawer = null, iconAction = null) {
       img: 'https://i.pixiv.re/img-original/img/2025/07/31/15/17/02/133318656_p0.jpg',
       action: 'goComics',
     },
-     {
+    {
       text: '动漫',
       fullName: 'Yule动漫',
       icon: VideoCameraFilled,
       img: 'https://i.pixiv.re/img-original/img/2025/09/07/00/13/43/134795768_p0.jpg',
       action: 'goVideo',
+    },
+    {
+      text: '3D',
+      fullName: 'Yule3D',
+      icon: VideoPlay,
+      img: 'https://hentaidb.xyz/3d/p/378141.webp?v=1796621842',
+      action: 'go3D',
+      role: 999,
     },
     {
       text: '漫画',
@@ -97,10 +114,9 @@ export function useNavClick(drawer = null, iconAction = null) {
       img: 'https://i.pixiv.re/novel-cover-master/img/2026/01/01/00/49/54/sci15170940_ee5a5a92e96bf0d4ce9f84bf74d2814c_master1200.jpg',
       action: 'goNovel',
     },
-   
   ]
   // 映射表：将字符串映射到具体函数
-  const actionMethods = { goHome, goChat, goComics, goPica, goNovel, goVideo }
+  const actionMethods = { goHome, goChat, goComics, goPica, goNovel, goVideo, go3D }
 
   // 如果有权限过滤逻辑，可以使用
   const userInfo = myLocalCache.get('userInfo')

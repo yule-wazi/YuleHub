@@ -205,6 +205,7 @@ const routeToActionMap = {
   '/pica': 'goPica',
   '/novel': 'goNovel',
   '/video': 'goVideo',
+  '/3d': 'go3D',
 }
 
 // 记录当前所在分区 - 根据路由动态设置
