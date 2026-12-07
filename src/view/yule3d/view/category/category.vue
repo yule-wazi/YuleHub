@@ -19,8 +19,8 @@
       </div>
       <!-- 搜索结果 -->
       <div class="grid">
-        <template v-for="item in store.searchList" :key="item.id">
-          <VideoCard :item="item" />
+        <template v-for="(item, index) in store.searchList" :key="item.id">
+          <VideoCard :item="item" :index="index" :list="store.searchList" />
         </template>
       </div>
       <!-- 触底加载 -->

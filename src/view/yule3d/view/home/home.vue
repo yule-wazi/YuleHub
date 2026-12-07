@@ -13,8 +13,8 @@
     </div>
     <!-- 列表 -->
     <div class="grid">
-      <template v-for="item in store.feedList" :key="item.id">
-        <VideoCard :item="item" />
+      <template v-for="(item, index) in store.feedList" :key="item.id">
+        <VideoCard :item="item" :index="index" :list="store.feedList" />
       </template>
     </div>
     <!-- 触底加载 -->

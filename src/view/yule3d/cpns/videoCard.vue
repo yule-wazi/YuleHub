@@ -15,14 +15,26 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
+import useYule3d from '@/sotre/module/yule3d'
 
 const props = defineProps({
   item: {
     type: Object,
     default: () => ({}),
   },
+  // 在列表中的索引，用于详情页「下一个视频」
+  index: {
+    type: Number,
+    default: -1,
+  },
+  // 当前所在的列表（feedList / searchList / 相关列表），用于「下一个视频」取下一条
+  list: {
+    type: Array,
+    default: () => [],
+  },
 })
 const router = useRouter()
+const store = useYule3d()
 
 // 缩略图：相对路径拼 hentaidb 域名
 const cover = ref(props.item.p ? `https://hentaidb.xyz${props.item.p}` : '')
@@ -44,9 +56,20 @@ const formatDuration = (sec) => {
 }
 
 const goDetail = () => {
+  // 记录播放上下文：详情页「下一个视频」= 当前列表的下一条
+  if (props.index >= 0) {
+    store.setPlayContext({ list: props.list, index: props.index })
+  }
   router.push({
     path: '/3d/detail',
-    query: { id: props.item.id, s: props.item.s, t: props.item.t },
+    query: {
+      id: props.item.id,
+      s: props.item.s,
+      t: props.item.t,
+      p: props.item.p,
+      d: props.item.d,
+      m: props.item.m,
+    },
   })
 }
 </script>

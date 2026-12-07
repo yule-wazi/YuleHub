@@ -63,7 +63,8 @@
         <div class="control-btn" @click="togglePlay">
           <Icon :name="isPlay ? 'pause' : 'play'" />
         </div>
-        <div class="control-btn" @click="$emit('nextEpisode')">
+        <!-- 下一集：单视频场景（如 3D）可通过 showNext 关闭 -->
+        <div v-if="showNext" class="control-btn" @click="$emit('nextEpisode')">
           <Icon name="next" />
         </div>
         <span class="time-display">{{ formatTime(currentTime) }} / {{ formatTime(duration) }}</span>
@@ -140,6 +141,10 @@ const props = defineProps({
   poster: { type: String, default: '' },
   currentEpisodeName: { type: String, default: '第01集' },
   videoUrl: { type: String, default: '' },
+  // 是否显示「下一集」按钮；单视频场景（如 3D）传 false
+  showNext: { type: Boolean, default: true },
+  // 音量持久化作用域：不同分区用不同 key，互不干扰（动漫用默认 video，3D 传 3d）
+  volumeKey: { type: String, default: 'video' },
 })
 
 const emit = defineEmits(['play', 'pause', 'timeUpdate', 'nextEpisode'])
@@ -165,6 +170,44 @@ const hoverPosition = ref(0)
 let seekDebounceTimer = null
 let hideControlsTimer = null
 let hideVolumeTimer = null
+
+// ── 音量持久化（localStorage，按 volumeKey 区分分区）──
+const VOLUME_STORAGE_KEY = `videoPlayer:volume:${props.volumeKey}`
+const readVolumeSetting = () => {
+  try {
+    const raw = localStorage.getItem(VOLUME_STORAGE_KEY)
+    if (!raw) return null
+    const data = JSON.parse(raw)
+    if (data && typeof data.volume === 'number') {
+      return { volume: data.volume, muted: !!data.muted }
+    }
+  } catch {
+    // 忽略损坏数据
+  }
+  return null
+}
+const saveVolumeSetting = () => {
+  try {
+    localStorage.setItem(
+      VOLUME_STORAGE_KEY,
+      JSON.stringify({ volume: volume.value, muted: isMuted.value }),
+    )
+  } catch {
+    // 忽略写入失败
+  }
+}
+// 把当前音量 / 静音状态应用到 video（切换视频后浏览器可能重置，需重新应用）
+const applyVolume = () => {
+  if (!videoRef.value) return
+  videoRef.value.volume = volume.value
+  videoRef.value.muted = isMuted.value
+}
+// 初始化时读取持久化音量
+const storedVolume = readVolumeSetting()
+if (storedVolume) {
+  volume.value = Math.max(0, Math.min(1, storedVolume.volume))
+  isMuted.value = storedVolume.muted
+}
 
 // 判断是否为移动端
 const isMobile = () => window.innerWidth < 1000
@@ -435,6 +478,7 @@ const toggleMute = () => {
   if (videoRef.value) {
     videoRef.value.muted = !videoRef.value.muted
     isMuted.value = videoRef.value.muted
+    saveVolumeSetting()
   }
 }
 
@@ -447,6 +491,7 @@ const setVolume = (val) => {
     isMuted.value = false
     videoRef.value.muted = false
   }
+  saveVolumeSetting()
 }
 
 // 点击音量条
@@ -596,6 +641,8 @@ const loadVideo = async (url, autoPlay = false) => {
 
     try {
       await parseM3U8(videoRef.value, url)
+      // 新视频加载后重新应用持久化音量
+      applyVolume()
 
       if (autoPlay) {
         const playPromise = videoRef.value.play()
@@ -614,21 +661,19 @@ const loadVideo = async (url, autoPlay = false) => {
 }
 
 const play = () => {
-  videoRef.value?.play()
+  return videoRef.value?.play()
 }
 
-const isFirstLoad = ref(true)
-
+// videoUrl 变化：加载新视频。
+// 注意：首帧不要在这里用 immediate 处理——setup 阶段 <video> 尚未挂载（videoRef 为 null），
+// 首帧会被 loadVideo 的守卫跳过且不再触发；首帧改由 onMounted 加载。
 watch(
   () => props.videoUrl,
   (newUrl, oldUrl) => {
-    if (newUrl) {
-      const autoPlay = !isFirstLoad.value && oldUrl !== newUrl
-      loadVideo(newUrl, autoPlay)
-      isFirstLoad.value = false
+    if (newUrl && oldUrl !== newUrl) {
+      loadVideo(newUrl, true)
     }
   },
-  { immediate: true },
 )
 
 // 监听全屏变化
@@ -636,9 +681,12 @@ document.addEventListener('fullscreenchange', () => {
   isFullscreen.value = !!document.fullscreenElement
 })
 
-// 挂载时添加键盘监听
+// 挂载时添加键盘监听 + 首帧加载（此时 videoRef 已就绪）
 onMounted(() => {
   document.addEventListener('keydown', handleKeydown)
+  if (props.videoUrl) {
+    loadVideo(props.videoUrl, true)
+  }
 })
 
 onBeforeUnmount(() => {
